@@ -1,0 +1,33 @@
+[project]
+name = "novel"
+version = "0.1.0"
+description = "Multi-Agent Narrative System"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "crewai",
+    "langchain",
+    "pydantic",
+    "python-dotenv",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+    "prek>=0.2.24",
+]
+lint = [
+    "ruff",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
