@@ -1,50 +1,54 @@
 import pytest
 from src.agents.tools import (
-    ReadChekhovRegisterTool, 
+    ReadChekhovRegisterTool,
     UpdateChekhovRegisterTool,
     ReadTimeLedgerTool,
     UpdateTimeLedgerTool,
     ReadRelationshipGraphTool,
-    UpdateRelationshipGraphTool
+    UpdateRelationshipGraphTool,
 )
 from src.core.state_models import GlobalState
+
 
 @pytest.fixture
 def state():
     return GlobalState()
 
+
 def test_chekhov_tools(state):
     read_tool = ReadChekhovRegisterTool(state=state)
     update_tool = UpdateChekhovRegisterTool(state=state)
-    
+
     assert "empty" in read_tool._run()
-    
+
     update_res = update_tool._run(description="Mysterious Letter", chapter=1)
     assert "Added new item" in update_res
-    
+
     res = read_tool._run()
     assert "Mysterious Letter" in res
-    
+
     # Extract ID from update_res
     item_id = update_res.split("(ID: ")[1].rstrip(")")
     update_tool._run(description="", status="RESOLVED", item_id=item_id, chapter=2)
-    
+
     res = read_tool._run()
     assert "RESOLVED" in res
+
 
 def test_time_tools(state):
     read_tool = ReadTimeLedgerTool(state=state)
     update_tool = UpdateTimeLedgerTool(state=state)
-    
+
     update_tool._run(days=5, chapter=1, summary="The journey begins")
     res = read_tool._run()
     assert "5 days" in res
     assert "The journey begins" in res
 
+
 def test_relationship_tools(state):
     read_tool = ReadRelationshipGraphTool(state=state)
     update_tool = UpdateRelationshipGraphTool(state=state)
-    
+
     update_tool._run(source="Alice", target="Bob", delta=10)
     res = read_tool._run()
     assert "'Alice': {'Bob': 10}" in res
