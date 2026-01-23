@@ -5,9 +5,10 @@ from src.agents.tools import (
     ReadTimeLedgerTool,
     UpdateTimeLedgerTool,
     ReadRelationshipGraphTool,
-    UpdateRelationshipGraphTool
+    UpdateRelationshipGraphTool,
 )
 from src.core.state_models import GlobalState
+
 
 class NarrativeAgents:
     def __init__(self, state: GlobalState):
@@ -18,7 +19,7 @@ class NarrativeAgents:
             ReadTimeLedgerTool(state=state),
             UpdateTimeLedgerTool(state=state),
             ReadRelationshipGraphTool(state=state),
-            UpdateRelationshipGraphTool(state=state)
+            UpdateRelationshipGraphTool(state=state),
         ]
 
     def director(self) -> Agent:
@@ -28,7 +29,7 @@ class NarrativeAgents:
             backstory="You are a master storyteller, focusing on pacing, emotional beats, and the overall structure of the novella.",
             tools=self.tools,
             verbose=True,
-            allow_delegation=False
+            allow_delegation=False,
         )
 
     def architect(self) -> Agent:
@@ -38,7 +39,7 @@ class NarrativeAgents:
             backstory="You are the gatekeeper of logic. You ensure that the story follows the established rules, tracks 'Chekhov's Guns', and maintains a consistent timeline.",
             tools=self.tools,
             verbose=True,
-            allow_delegation=False
+            allow_delegation=False,
         )
 
     def writer(self) -> Agent:
@@ -48,7 +49,7 @@ class NarrativeAgents:
             backstory="You are a gifted novelist. Your prose is evocative and descriptive, but you must strictly follow the constraints provided by the Architect.",
             tools=self.tools,
             verbose=True,
-            allow_delegation=False
+            allow_delegation=False,
         )
 
     def observer(self) -> Agent:
@@ -58,5 +59,5 @@ class NarrativeAgents:
             backstory="You are a detail-oriented analyst. After each chapter, you identify changes in character relationships, advances in time, and the resolution of foreshadowing items to update the state.",
             tools=self.tools,
             verbose=True,
-            allow_delegation=False
+            allow_delegation=False,
         )

@@ -1,6 +1,6 @@
-import json
 from pathlib import Path
 from src.core.state_models import GlobalState
+
 
 class StateManager:
     def __init__(self, storage_dir: str = "data"):
