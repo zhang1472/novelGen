@@ -9,6 +9,7 @@ from src.agents.tools import (
 )
 from src.core.models import GlobalState
 from src.config import get_model_for_role
+from src.core.prompts import engine
 
 
 class NarrativeAgents:
@@ -25,19 +26,19 @@ class NarrativeAgents:
 
     def _get_llm(self, role: str):
         model_name = get_model_for_role(role)
-        # Using CrewAI's LLM class or string reference.
-        # CrewAI supports string model names directly in Agent(llm=...) usually,
-        # or via override.
-        # However, to be safe and consistent with previous setup (which relied on env vars or default),
-        # we will explicitly pass the model name if CrewAI accepts it, or rely on LLM object.
-        # Assuming typical CrewAI usage:
         return LLM(model=model_name)
 
     def director(self) -> Agent:
+        backstory = engine.render(
+            "system/director.j2",
+            {
+                "world_bible": self.state.world_bible.get_context_string(),
+            },
+        )
         return Agent(
             role="Director",
             goal="Manage the narrative arc and ensure a compelling story progression.",
-            backstory="You are a master storyteller, focusing on pacing, emotional beats, and the overall structure of the novella.",
+            backstory=backstory,
             tools=self.tools,
             verbose=True,
             allow_delegation=False,
@@ -45,10 +46,16 @@ class NarrativeAgents:
         )
 
     def architect(self) -> Agent:
+        backstory = engine.render(
+            "system/architect.j2",
+            {
+                "world_bible": self.state.world_bible.get_context_string(),
+            },
+        )
         return Agent(
             role="Architect",
             goal="Enforce logical consistency and track narrative constraints.",
-            backstory="You are the gatekeeper of logic. You ensure that the story follows the established rules, tracks 'Chekhov's Guns', and maintains a consistent timeline.",
+            backstory=backstory,
             tools=self.tools,
             verbose=True,
             allow_delegation=False,
@@ -56,10 +63,24 @@ class NarrativeAgents:
         )
 
     def writer(self) -> Agent:
+        # For the writer, we might want to include character voices in the backstory
+        character_context = "\n".join(
+            [
+                f"{c.name}: {', '.join(c.voice.speech_patterns)}"
+                for c in self.state.characters
+            ]
+        )
+        backstory = engine.render(
+            "system/writer.j2",
+            {
+                "world_bible": self.state.world_bible.get_context_string(),
+                "character_voices": character_context,
+            },
+        )
         return Agent(
             role="Writer",
             goal="Generate high-quality prose for the novella based on the outline and constraints.",
-            backstory="You are a gifted novelist. Your prose is evocative and descriptive, but you must strictly follow the constraints provided by the Architect.",
+            backstory=backstory,
             tools=self.tools,
             verbose=True,
             allow_delegation=False,
@@ -67,12 +88,25 @@ class NarrativeAgents:
         )
 
     def observer(self) -> Agent:
+        backstory = engine.render("system/observer.j2", {})
         return Agent(
             role="Observer",
             goal="Extract and update the global state from the generated narrative text.",
-            backstory="You are a detail-oriented analyst. After each chapter, you identify changes in character relationships, advances in time, and the resolution of foreshadowing items to update the state.",
+            backstory=backstory,
             tools=self.tools,
             verbose=True,
             allow_delegation=False,
             llm=self._get_llm("observer"),
+        )
+
+    def editor(self) -> Agent:
+        backstory = engine.render("system/editor.j2", {})
+        return Agent(
+            role="Editor",
+            goal="Review the chapter text for quality, consistency, and style.",
+            backstory=backstory,
+            tools=self.tools,
+            verbose=True,
+            allow_delegation=False,
+            llm=self._get_llm("editor"),
         )

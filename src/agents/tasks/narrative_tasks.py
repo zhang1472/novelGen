@@ -1,17 +1,25 @@
 from crewai import Task
+from src.core.prompts import engine
 
 
 class NarrativeTasks:
     def master_plot_task(self, agent, total_chapters: int):
+        description = engine.render(
+            "tasks/master_plot.j2", {"total_chapters": total_chapters}
+        )
         return Task(
-            description=f"Create a comprehensive master plot for a {total_chapters}-chapter novella. Define the major conflict, character arcs, and key milestones for each chapter. Ensure a satisfying resolution in the final chapter.",
+            description=description,
             expected_output="A comprehensive master plot outline covering all chapters.",
             agent=agent,
         )
 
     def architect_task(self, agent, chapter_number: int, master_plot: str):
+        description = engine.render(
+            "tasks/architect.j2",
+            {"chapter_number": chapter_number, "master_plot": master_plot},
+        )
         return Task(
-            description=f"Analyze the current global state and the Master Plot for Chapter {chapter_number}. Master Plot context: {master_plot}. Identify active Chekhov's guns, character relationship scores, and the current timeline. Output a list of logical constraints and required foreshadowing elements for this chapter.",
+            description=description,
             expected_output="A list of narrative constraints and consistency requirements.",
             agent=agent,
         )
@@ -19,22 +27,74 @@ class NarrativeTasks:
     def director_task(
         self, agent, constraints: str, chapter_number: int, master_plot: str
     ):
+        description = engine.render(
+            "tasks/director.j2",
+            {
+                "constraints": constraints,
+                "chapter_number": chapter_number,
+                "master_plot": master_plot,
+            },
+        )
         return Task(
-            description=f"Based on the Master Plot ({master_plot}) and the following constraints ({constraints}), create a detailed, scene-by-scene outline for Chapter {chapter_number}. Ensure the narrative arc progresses and emotional beats are planned.",
+            description=description,
             expected_output="A detailed chapter outline.",
             agent=agent,
         )
 
-    def writer_task(self, agent, outline: str, constraints: str, chapter_number: int):
+    def writer_task(
+        self,
+        agent,
+        outline: str,
+        constraints: str,
+        chapter_number: int,
+        feedback: str = "",
+    ):
+        context = {
+            "outline": outline,
+            "constraints": constraints,
+            "chapter_number": chapter_number,
+        }
+        if feedback:
+            context["feedback"] = feedback
+            # We should probably have a separate template for rewrite, but for now we'll append feedback
+            description = (
+                engine.render("tasks/writer.j2", context)
+                + f"\n\nPREVIOUS FEEDBACK: {feedback}"
+            )
+        else:
+            description = engine.render("tasks/writer.j2", context)
+
         return Task(
-            description=f"Write the full, descriptive prose for Chapter {chapter_number} using this outline: {outline}. Adhere strictly to these constraints: {constraints}. Be verbose and evocative. Aim for at least 1,000 words. Focus on sensory details and internal character thoughts to add depth and length.",
+            description=description,
             expected_output=f"The full text of Chapter {chapter_number}.",
             agent=agent,
         )
 
-    def observer_task(self, agent, chapter_text: str, chapter_number: int):
+    def editor_task(
+        self, agent, draft: str, outline: str, constraints: str, chapter_number: int
+    ):
+        description = engine.render(
+            "tasks/editor.j2",
+            {
+                "draft": draft,
+                "outline": outline,
+                "constraints": constraints,
+                "chapter_number": chapter_number,
+            },
+        )
         return Task(
-            description=f"Analyze the text of Chapter {chapter_number}: {chapter_text}. Identify any changes in character relationships (deltas), any foreshadowing items introduced or resolved, and any advance in story time. Use your tools to update the global state accordingly.",
+            description=description,
+            expected_output="Either 'APPROVE' or a detailed list of required changes.",
+            agent=agent,
+        )
+
+    def observer_task(self, agent, chapter_text: str, chapter_number: int):
+        description = engine.render(
+            "tasks/observer.j2",
+            {"chapter_text": chapter_text, "chapter_number": chapter_number},
+        )
+        return Task(
+            description=description,
             expected_output="A summary of state updates performed.",
             agent=agent,
         )

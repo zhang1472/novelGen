@@ -67,66 +67,73 @@ class IterativeGenerationLoop:
             chapter_file = self.data_dir / "chapters" / f"chapter_{chapter}.md"
             if chapter_file.exists():
                 print(f"Chapter {chapter} already exists. Skipping.")
-
                 continue
 
             print(f"\n--- Generating Chapter {chapter} ---")
 
             # 1. Initialize Agents
-
             director = self.agents_factory.director()
-
             architect = self.agents_factory.architect()
-
             writer = self.agents_factory.writer()
-
             observer = self.agents_factory.observer()
+            editor = self.agents_factory.editor()
 
             # 2. Architect Constraints
-
             task_arch = self.tasks_factory.architect_task(
                 architect, chapter, master_plot
             )
-
             crew_arch = Crew(agents=[architect], tasks=[task_arch], verbose=True)
-
             constraints = str(crew_arch.kickoff())
 
             # 3. Director Outline
-
             task_dir = self.tasks_factory.director_task(
                 director, constraints, chapter, master_plot
             )
-
             crew_dir = Crew(agents=[director], tasks=[task_dir], verbose=True)
-
             outline = str(crew_dir.kickoff())
 
-            # 4. Writer Prose
+            # 4. Writer Prose Loop (with Editor)
+            chapter_text = ""
+            feedback = ""
+            max_retries = 2
 
-            task_write = self.tasks_factory.writer_task(
-                writer, outline, constraints, chapter
-            )
+            for attempt in range(max_retries + 1):
+                print(f"  > Drafting attempt {attempt + 1}/{max_retries + 1}")
 
-            crew_write = Crew(agents=[writer], tasks=[task_write], verbose=True)
+                # Write
+                task_write = self.tasks_factory.writer_task(
+                    writer, outline, constraints, chapter, feedback
+                )
+                crew_write = Crew(agents=[writer], tasks=[task_write], verbose=True)
+                chapter_text = str(crew_write.kickoff())
 
-            chapter_text = str(crew_write.kickoff())
+                # Edit
+                print("  > Editor reviewing...")
+                task_edit = self.tasks_factory.editor_task(
+                    editor, chapter_text, outline, constraints, chapter
+                )
+                crew_edit = Crew(agents=[editor], tasks=[task_edit], verbose=True)
+                edit_result = str(crew_edit.kickoff())
+
+                if "APPROVE" in edit_result:
+                    print("  > Editor APPROVED.")
+                    break
+                else:
+                    print("  > Editor REJECTED.")
+                    feedback = edit_result
+                    if attempt == max_retries:
+                        print("  > Max retries reached. Proceeding with best effort.")
 
             # Save chapter text
-
             self.save_chapter(chapter, chapter_text)
 
             # 5. Observer State Update
-
             task_obs = self.tasks_factory.observer_task(observer, chapter_text, chapter)
-
             crew_obs = Crew(agents=[observer], tasks=[task_obs], verbose=True)
-
             crew_obs.kickoff()
 
-            # 6. Save State
-
-            self.state_manager.save_state(self.state)
+            # 6. Save State (Versioned)
+            self.state_manager.save_state(self.state, chapter_num=chapter)
 
             print(f"--- Chapter {chapter} Complete ---\n")
 
