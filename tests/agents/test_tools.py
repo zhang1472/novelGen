@@ -49,6 +49,14 @@ def test_relationship_tools(state):
     read_tool = ReadRelationshipGraphTool(state=state)
     update_tool = UpdateRelationshipGraphTool(state=state)
 
-    update_tool._run(source="Alice", target="Bob", delta=10)
+    update_tool._run(
+        source="Alice", target="Bob", delta=10, chapter=1, dimension="trust"
+    )
     res = read_tool._run()
-    assert "'Alice': {'Bob': 10}" in res
+
+    # Expected output format:
+    # Alice -> Bob:
+    #   - trust: 10 [Ch1]
+
+    assert "Alice -> Bob:" in res
+    assert "trust: 10 [Ch1]" in res

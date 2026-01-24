@@ -10,3 +10,4 @@ from src.agents.tools.graph import (
     ReadRelationshipGraphTool as ReadRelationshipGraphTool,
     UpdateRelationshipGraphTool as UpdateRelationshipGraphTool,
 )
+from src.agents.tools.history import ReadHistoryTool as ReadHistoryTool

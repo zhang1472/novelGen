@@ -37,20 +37,28 @@ def test_time_ledger_advance():
 
 def test_relationship_graph_update():
     graph = RelationshipGraph()
-    graph.update_relationship("Alice", "Bob", 5)  # Alice likes Bob (+5)
 
-    score = graph.get_relationship("Alice", "Bob")
-    assert score == 5
+    # Update "general" score (default dimension)
+    graph.update_relationship("Alice", "Bob", chapter=1, delta=5)
 
-    # Test asymmetry
-    assert graph.get_relationship("Bob", "Alice") == 0  # Default neutral
+    conn = graph.get_connection("Alice", "Bob")
+    metric = conn.get_metric("general")
+    assert metric.value == 5
+    assert metric.last_update == 1
 
-    graph.update_relationship("Alice", "Bob", -2)  # Something bad happens
-    assert (
-        graph.get_relationship("Alice", "Bob") == 3
-    )  # Cumulative? Or set? Usually set for simple graphs, but let's assume 'set' for now or 'update' implies change.
-    # Re-reading requirement: "Adjacency Matrix or Dict". Let's assume set_relationship for simplicity, or modify logic if 'update' implies accumulation.
-    # Let's stick to 'set' behavior for 'update_relationship' unless specified otherwise.
+    # Update "trust" dimension
+    graph.update_relationship(
+        "Alice", "Bob", chapter=2, dimension="trust", delta=10, summary="Saved life"
+    )
 
-    graph.update_relationship("Alice", "Bob", 3)
-    assert graph.get_relationship("Alice", "Bob") == 6
+    conn = graph.get_connection("Alice", "Bob")
+    trust = conn.get_metric("trust")
+    assert trust.value == 10
+    assert trust.summary == "Saved life"
+
+    # Check "general" is untouched
+    assert conn.get_metric("general").value == 5
+
+    # Asymmetry
+    conn_ba = graph.get_connection("Bob", "Alice")
+    assert "trust" not in conn_ba.metrics

@@ -6,6 +6,7 @@ from src.agents.tools import (
     UpdateTimeLedgerTool,
     ReadRelationshipGraphTool,
     UpdateRelationshipGraphTool,
+    ReadHistoryTool,
 )
 from src.core.models import GlobalState
 from src.config import get_model_for_role
@@ -22,6 +23,7 @@ class NarrativeAgents:
             UpdateTimeLedgerTool(state=state),
             ReadRelationshipGraphTool(state=state),
             UpdateRelationshipGraphTool(state=state),
+            ReadHistoryTool(state=state),
         ]
 
     def _get_llm(self, role: str):
