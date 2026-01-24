@@ -1,7 +1,6 @@
-from pathlib import Path
 from unittest.mock import patch
 from src.main import IterativeGenerationLoop
-from src.core.state_models import GlobalState
+from src.core.models import GlobalState
 
 
 @patch("src.main.Crew.kickoff")
@@ -26,14 +25,10 @@ def test_full_loop_logic(mock_kickoff, tmp_path):
         manager_inst.load_state.return_value = GlobalState()
 
         # Ensure data dir exists for master_plot.txt
-        data_dir = Path("data")
-        data_dir.mkdir(exist_ok=True)
-        master_plot_file = data_dir / "master_plot.txt"
-        if master_plot_file.exists():
-            master_plot_file.unlink()
+        # data_dir logic is handled by loop using tmp_path now
 
-        loop = IterativeGenerationLoop(total_chapters=2)
-        # Manually set the mock manager
+        loop = IterativeGenerationLoop(total_chapters=2, data_dir=str(tmp_path))
+        # Manually set the mock manager (though it would be created by init, we want our pre-configured mock)
         loop.state_manager = manager_inst
 
         loop.run()

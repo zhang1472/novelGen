@@ -1,8 +1,8 @@
 import os
 from dotenv import load_dotenv
 from crewai import Crew
-from src.core.state_manager import StateManager
-from src.agents.definitions import NarrativeAgents
+from src.core.manager import StateManager
+from src.agents.roles import NarrativeAgents
 from src.agents.tasks import NarrativeTasks
 from pathlib import Path
 
@@ -27,10 +27,10 @@ if not os.getenv("OPENAI_MODEL_NAME"):
 
 
 class IterativeGenerationLoop:
-    def __init__(self, total_chapters: int = 10):
+    def __init__(self, total_chapters: int = 10, data_dir: str = "data"):
         self.total_chapters = total_chapters
-
-        self.state_manager = StateManager()
+        self.data_dir = Path(data_dir)
+        self.state_manager = StateManager(storage_dir=data_dir)
 
         self.state = self.state_manager.load_state()
 
@@ -43,7 +43,7 @@ class IterativeGenerationLoop:
 
         director = self.agents_factory.director()
 
-        master_plot_path = Path("data/master_plot.txt")
+        master_plot_path = self.data_dir / "master_plot.txt"
 
         if master_plot_path.exists():
             with open(master_plot_path, "r", encoding="utf-8") as f:
@@ -58,11 +58,14 @@ class IterativeGenerationLoop:
 
             master_plot = str(crew_mp.kickoff())
 
+            # Ensure data dir exists
+            self.data_dir.mkdir(parents=True, exist_ok=True)
             with open(master_plot_path, "w", encoding="utf-8") as f:
                 f.write(master_plot)
 
         for chapter in range(1, self.total_chapters + 1):
-            if (Path("data/chapters") / f"chapter_{chapter}.md").exists():
+            chapter_file = self.data_dir / "chapters" / f"chapter_{chapter}.md"
+            if chapter_file.exists():
                 print(f"Chapter {chapter} already exists. Skipping.")
 
                 continue
@@ -128,7 +131,7 @@ class IterativeGenerationLoop:
             print(f"--- Chapter {chapter} Complete ---\n")
 
     def save_chapter(self, chapter_num: int, text: str):
-        output_dir = Path("data/chapters")
+        output_dir = self.data_dir / "chapters"
         output_dir.mkdir(parents=True, exist_ok=True)
         with open(output_dir / f"chapter_{chapter_num}.md", "w", encoding="utf-8") as f:
             f.write(str(text))

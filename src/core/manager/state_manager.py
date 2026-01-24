@@ -1,5 +1,5 @@
 from pathlib import Path
-from src.core.state_models import GlobalState
+from src.core.models.global_state import GlobalState
 
 
 class StateManager:

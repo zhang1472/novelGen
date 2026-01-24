@@ -1,4 +1,4 @@
-from crewai import Agent
+from crewai import Agent, LLM
 from src.agents.tools import (
     ReadChekhovRegisterTool,
     UpdateChekhovRegisterTool,
@@ -7,7 +7,8 @@ from src.agents.tools import (
     ReadRelationshipGraphTool,
     UpdateRelationshipGraphTool,
 )
-from src.core.state_models import GlobalState
+from src.core.models import GlobalState
+from src.config import get_model_for_role
 
 
 class NarrativeAgents:
@@ -22,6 +23,16 @@ class NarrativeAgents:
             UpdateRelationshipGraphTool(state=state),
         ]
 
+    def _get_llm(self, role: str):
+        model_name = get_model_for_role(role)
+        # Using CrewAI's LLM class or string reference.
+        # CrewAI supports string model names directly in Agent(llm=...) usually,
+        # or via override.
+        # However, to be safe and consistent with previous setup (which relied on env vars or default),
+        # we will explicitly pass the model name if CrewAI accepts it, or rely on LLM object.
+        # Assuming typical CrewAI usage:
+        return LLM(model=model_name)
+
     def director(self) -> Agent:
         return Agent(
             role="Director",
@@ -30,6 +41,7 @@ class NarrativeAgents:
             tools=self.tools,
             verbose=True,
             allow_delegation=False,
+            llm=self._get_llm("director"),
         )
 
     def architect(self) -> Agent:
@@ -40,6 +52,7 @@ class NarrativeAgents:
             tools=self.tools,
             verbose=True,
             allow_delegation=False,
+            llm=self._get_llm("architect"),
         )
 
     def writer(self) -> Agent:
@@ -50,6 +63,7 @@ class NarrativeAgents:
             tools=self.tools,
             verbose=True,
             allow_delegation=False,
+            llm=self._get_llm("writer"),
         )
 
     def observer(self) -> Agent:
@@ -60,4 +74,5 @@ class NarrativeAgents:
             tools=self.tools,
             verbose=True,
             allow_delegation=False,
+            llm=self._get_llm("observer"),
         )

@@ -7,7 +7,7 @@ from src.agents.tools import (
     ReadRelationshipGraphTool,
     UpdateRelationshipGraphTool,
 )
-from src.core.state_models import GlobalState
+from src.core.models import GlobalState
 
 
 @pytest.fixture

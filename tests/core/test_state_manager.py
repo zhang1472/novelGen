@@ -1,8 +1,8 @@
 import pytest
 import shutil
 from pathlib import Path
-from src.core.state_manager import StateManager
-from src.core.state_models import GlobalState, ForeshadowingItem
+from src.core.manager import StateManager
+from src.core.models import GlobalState, ForeshadowingItem
 
 
 @pytest.fixture
