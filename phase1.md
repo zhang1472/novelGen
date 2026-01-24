@@ -3,7 +3,7 @@
 _Goal: Decouple prompt logic from code and establish the multi-model routing system._
 
 - **Prompt Template Engine:**
-  - [ ] **Jinja2 Implementation:** Replace f-strings/string concatenation with a Jinja2 loader system.
+  - [ ] **Jinja2 and DSPY Implementation:** Replace f-strings/string concatenation with a Jinja2 loader system or DSPY.
   - [ ] **Directory Restructuring:** Create `prompts/system/` (Personas) and `prompts/tasks/` (Instructions) for hot-swappable configuration.
 - **Model Routing Architecture:**
   - [ ] **Refactor `config.yaml`:** Redesign schema to support specific model assignment per Agent role/Task.
