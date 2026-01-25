@@ -53,16 +53,9 @@ class NarrativeTasks:
             "outline": outline,
             "constraints": constraints,
             "chapter_number": chapter_number,
+            "feedback": feedback,
         }
-        if feedback:
-            context["feedback"] = feedback
-            # We should probably have a separate template for rewrite, but for now we'll append feedback
-            description = (
-                engine.render("tasks/writer.j2", context)
-                + f"\n\nPREVIOUS FEEDBACK: {feedback}"
-            )
-        else:
-            description = engine.render("tasks/writer.j2", context)
+        description = engine.render("tasks/writer.j2", context)
 
         return Task(
             description=description,

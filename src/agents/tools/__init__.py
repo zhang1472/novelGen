@@ -11,3 +11,4 @@ from src.agents.tools.graph import (
     UpdateRelationshipGraphTool as UpdateRelationshipGraphTool,
 )
 from src.agents.tools.history import ReadHistoryTool as ReadHistoryTool
+from src.agents.tools.chapter import ReadChapterTextTool as ReadChapterTextTool

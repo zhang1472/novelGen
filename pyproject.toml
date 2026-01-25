@@ -5,9 +5,9 @@ description = "Multi-Agent Narrative System"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "anthropic>=0.76.0",
+    "anthropic",
     "crewai",
-    "dspy>=2.6.13",
+    "dspy",
     "langchain",
     "pydantic",
     "python-dotenv",

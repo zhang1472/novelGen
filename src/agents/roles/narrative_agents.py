@@ -1,3 +1,4 @@
+import os
 from crewai import Agent, LLM
 from src.agents.tools import (
     ReadChekhovRegisterTool,
@@ -7,6 +8,7 @@ from src.agents.tools import (
     ReadRelationshipGraphTool,
     UpdateRelationshipGraphTool,
     ReadHistoryTool,
+    ReadChapterTextTool,
 )
 from src.core.models import GlobalState
 from src.config import get_model_for_role
@@ -24,11 +26,13 @@ class NarrativeAgents:
             ReadRelationshipGraphTool(state=state),
             UpdateRelationshipGraphTool(state=state),
             ReadHistoryTool(state=state),
+            ReadChapterTextTool(state=state),
         ]
 
     def _get_llm(self, role: str):
         model_name = get_model_for_role(role)
-        return LLM(model=model_name)
+        # Force OpenAI provider for the proxy and ensure base_url is used
+        return LLM(model=f"openai/{model_name}", base_url=os.getenv("OPENAI_API_BASE"))
 
     def director(self) -> Agent:
         backstory = engine.render(
