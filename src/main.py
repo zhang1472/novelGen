@@ -1,11 +1,4 @@
 import os
-import sys
-# Pre-import modules to prevent "can't register atexit after shutdown" error in Python 3.13
-try:
-    import concurrent.futures.process
-    import apscheduler.schedulers.asyncio
-except ImportError:
-    pass
 
 import litellm
 from dotenv import load_dotenv
