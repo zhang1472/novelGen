@@ -13,10 +13,11 @@ class ChekhovRegister(BaseModel):
 
     def update_status(
         self, item_id: UUID, status: Status, chapter_resolved: Optional[int] = None
-    ):
+    ) -> bool:
         for item in self.items:
             if item.id == item_id:
                 item.status = status
                 if chapter_resolved is not None:
                     item.chapter_resolved = chapter_resolved
-                break
+                return True
+        return False

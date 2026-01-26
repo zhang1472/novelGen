@@ -32,7 +32,20 @@ class NarrativeAgents:
     def _get_llm(self, role: str):
         model_name = get_model_for_role(role)
         # Force OpenAI provider for the proxy and ensure base_url is used
-        return LLM(model=f"openai/{model_name}", base_url=os.getenv("OPENAI_API_BASE"))
+        # Added timeout and max_tokens for stability
+        
+        # If the model name doesn't specify a provider (no slash), assume it needs to be routed via OpenAI protocol
+        # for the custom proxy. If it already has a slash (e.g. 'openai/gpt-4'), leave it alone or handle accordingly.
+        # But for this specific proxy setup, everything acts like OpenAI.
+        if "/" not in model_name:
+            model_name = f"openai/{model_name}"
+            
+        return LLM(
+            model=model_name,
+            base_url=os.getenv("OPENAI_API_BASE"),
+            timeout=600,  # 10 minutes for long prose
+            max_tokens=4000,  # Enough for 1000+ words
+        )
 
     def director(self) -> Agent:
         backstory = engine.render(
@@ -47,6 +60,8 @@ class NarrativeAgents:
             backstory=backstory,
             tools=self.tools,
             verbose=True,
+            max_rpm=10,
+            max_iter=3,
             allow_delegation=False,
             llm=self._get_llm("director"),
         )
@@ -94,7 +109,7 @@ class NarrativeAgents:
         )
 
     def observer(self) -> Agent:
-        backstory = engine.render("system/observer.j2", {})
+        backstory = engine.render("system/observer.j2", dict())
         return Agent(
             role="Observer",
             goal="Extract and update the global state from the generated narrative text.",
@@ -105,14 +120,26 @@ class NarrativeAgents:
             llm=self._get_llm("observer"),
         )
 
-    def editor(self) -> Agent:
-        backstory = engine.render("system/editor.j2", {})
+    def logic_editor(self) -> Agent:
+        backstory = engine.render("system/logic_editor.j2", dict())
         return Agent(
-            role="Editor",
-            goal="Review the chapter text for quality, consistency, and style.",
+            role="LogicEditor",
+            goal="Ensure plot consistency, character logic, and adherence to constraints.",
             backstory=backstory,
             tools=self.tools,
             verbose=True,
             allow_delegation=False,
-            llm=self._get_llm("editor"),
+            llm=self._get_llm("logic_editor"),
+        )
+
+    def style_editor(self) -> Agent:
+        backstory = engine.render("system/style_editor.j2", dict())
+        return Agent(
+            role="StyleEditor",
+            goal="Refine the prose to high literary standards, removing AI-isms and clichés.",
+            backstory=backstory,
+            tools=self.tools,
+            verbose=True,
+            allow_delegation=False,
+            llm=self._get_llm("style_editor"),
         )
