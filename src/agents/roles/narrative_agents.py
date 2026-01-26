@@ -33,13 +33,13 @@ class NarrativeAgents:
         model_name = get_model_for_role(role)
         # Force OpenAI provider for the proxy and ensure base_url is used
         # Added timeout and max_tokens for stability
-        
+
         # If the model name doesn't specify a provider (no slash), assume it needs to be routed via OpenAI protocol
         # for the custom proxy. If it already has a slash (e.g. 'openai/gpt-4'), leave it alone or handle accordingly.
         # But for this specific proxy setup, everything acts like OpenAI.
         if "/" not in model_name:
             model_name = f"openai/{model_name}"
-            
+
         return LLM(
             model=model_name,
             base_url=os.getenv("OPENAI_API_BASE"),
