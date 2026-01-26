@@ -220,3 +220,5 @@ __marimo__/
 data/
 progress_log.txt
 *.zip
+.DS_Store
+dump/
