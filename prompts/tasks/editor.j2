@@ -1,0 +1,32 @@
+# INPUT DATA
+Chapter Number: {{ chapter_number }}
+
+CONSTRAINTS:
+{{ constraints }}
+
+OUTLINE:
+{{ outline }}
+
+DRAFT CHAPTER:
+{{ draft }}
+
+# TASK
+Review the Draft Chapter based on the provided Constraints and Outline. Ignore metadata updates (like relationship graphs) unless they directly contradict the text.
+
+# OUTPUT FORMAT
+If the draft meets high literary standards, output: "APPROVE".
+
+If the draft needs work (which is likely), output a report in the following format:
+
+**STATUS: REVISION REQUIRED**
+
+**1. CRITICAL ISSUES (The "Big" Problems)**
+* [Briefly explain the structural or tonal issues. E.g., "The dialogue feels robotic," or "Too many adjectives."]
+
+**2. LINE-BY-LINE CRITIQUE (Quote at least 3 examples)**
+* **Original Text:** "[Quote the specific weak sentence]"
+    * **Critique:** [Explain why it's bad. E.g., Cliché, passive voice, or purple prose.]
+    * **Suggested Fix:** [Rewrite the sentence or suggest a direction.]
+
+**3. VERDICT**
+* [One sentence summary of what the writer needs to do next.]

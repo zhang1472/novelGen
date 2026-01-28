@@ -1,16 +1,26 @@
 import os
+
+import litellm
 from dotenv import load_dotenv
-from crewai import Crew
-from src.core.manager import StateManager
-from src.agents.roles import NarrativeAgents
-from src.agents.tasks import NarrativeTasks
-from pathlib import Path
+from src.core.orchestrator import StoryOrchestrator
+
+# Disable LiteLLM telemetry and logging to prevent shutdown crashes
+os.environ["LITELLM_TELEMETRY"] = "False"
+litellm.telemetry = False
+litellm.callbacks = []
 
 load_dotenv()
 
 # Map custom env vars to standard ones for CrewAI/LangChain
 if os.getenv("API_KEY"):
     os.environ["OPENAI_API_KEY"] = os.getenv("API_KEY")
+
+# Support for Anthropic if key is present (either as ANTHROPIC_API_KEY or generic API_KEY if using proxy)
+if os.getenv("ANTHROPIC_API_KEY"):
+    pass  # Already set
+elif os.getenv("API_KEY") and "ant" in os.getenv("API_KEY", ""):
+    os.environ["ANTHROPIC_API_KEY"] = os.getenv("API_KEY")
+
 if os.getenv("API_BASE_URL"):
     base_url = os.getenv("API_BASE_URL")
     if not base_url.endswith("/v1") and not base_url.endswith("/v1/"):
@@ -19,124 +29,8 @@ if os.getenv("API_BASE_URL"):
         else:
             base_url += "/v1"
     os.environ["OPENAI_API_BASE"] = base_url
-# Default model if not specified
-if not os.getenv("OPENAI_MODEL_NAME"):
-    os.environ["OPENAI_MODEL_NAME"] = (
-        "gpt-4o"  # or whatever is supported by the custom endpoint
-    )
-
-
-class IterativeGenerationLoop:
-    def __init__(self, total_chapters: int = 10, data_dir: str = "data"):
-        self.total_chapters = total_chapters
-        self.data_dir = Path(data_dir)
-        self.state_manager = StateManager(storage_dir=data_dir)
-
-        self.state = self.state_manager.load_state()
-
-        self.agents_factory = NarrativeAgents(self.state)
-
-        self.tasks_factory = NarrativeTasks()
-
-    def run(self):
-        # 0. Generate Master Plot first if it doesn't exist
-
-        director = self.agents_factory.director()
-
-        master_plot_path = self.data_dir / "master_plot.txt"
-
-        if master_plot_path.exists():
-            with open(master_plot_path, "r", encoding="utf-8") as f:
-                master_plot = f.read()
-
-        else:
-            print("\n--- Generating Master Plot ---")
-
-            task_mp = self.tasks_factory.master_plot_task(director, self.total_chapters)
-
-            crew_mp = Crew(agents=[director], tasks=[task_mp], verbose=True)
-
-            master_plot = str(crew_mp.kickoff())
-
-            # Ensure data dir exists
-            self.data_dir.mkdir(parents=True, exist_ok=True)
-            with open(master_plot_path, "w", encoding="utf-8") as f:
-                f.write(master_plot)
-
-        for chapter in range(1, self.total_chapters + 1):
-            chapter_file = self.data_dir / "chapters" / f"chapter_{chapter}.md"
-            if chapter_file.exists():
-                print(f"Chapter {chapter} already exists. Skipping.")
-
-                continue
-
-            print(f"\n--- Generating Chapter {chapter} ---")
-
-            # 1. Initialize Agents
-
-            director = self.agents_factory.director()
-
-            architect = self.agents_factory.architect()
-
-            writer = self.agents_factory.writer()
-
-            observer = self.agents_factory.observer()
-
-            # 2. Architect Constraints
-
-            task_arch = self.tasks_factory.architect_task(
-                architect, chapter, master_plot
-            )
-
-            crew_arch = Crew(agents=[architect], tasks=[task_arch], verbose=True)
-
-            constraints = str(crew_arch.kickoff())
-
-            # 3. Director Outline
-
-            task_dir = self.tasks_factory.director_task(
-                director, constraints, chapter, master_plot
-            )
-
-            crew_dir = Crew(agents=[director], tasks=[task_dir], verbose=True)
-
-            outline = str(crew_dir.kickoff())
-
-            # 4. Writer Prose
-
-            task_write = self.tasks_factory.writer_task(
-                writer, outline, constraints, chapter
-            )
-
-            crew_write = Crew(agents=[writer], tasks=[task_write], verbose=True)
-
-            chapter_text = str(crew_write.kickoff())
-
-            # Save chapter text
-
-            self.save_chapter(chapter, chapter_text)
-
-            # 5. Observer State Update
-
-            task_obs = self.tasks_factory.observer_task(observer, chapter_text, chapter)
-
-            crew_obs = Crew(agents=[observer], tasks=[task_obs], verbose=True)
-
-            crew_obs.kickoff()
-
-            # 6. Save State
-
-            self.state_manager.save_state(self.state)
-
-            print(f"--- Chapter {chapter} Complete ---\n")
-
-    def save_chapter(self, chapter_num: int, text: str):
-        output_dir = self.data_dir / "chapters"
-        output_dir.mkdir(parents=True, exist_ok=True)
-        with open(output_dir / f"chapter_{chapter_num}.md", "w", encoding="utf-8") as f:
-            f.write(str(text))
-
 
 if __name__ == "__main__":
-    loop = IterativeGenerationLoop(total_chapters=10)
-    loop.run()
+    # Initialize and run the Phase 2 Orchestrator
+    orchestrator = StoryOrchestrator(total_chapters=3, data_dir="data")
+    orchestrator.run_chapter_loop()

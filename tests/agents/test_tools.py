@@ -1,4 +1,5 @@
 import pytest
+from pathlib import Path
 from src.agents.tools import (
     ReadChekhovRegisterTool,
     UpdateChekhovRegisterTool,
@@ -6,6 +7,7 @@ from src.agents.tools import (
     UpdateTimeLedgerTool,
     ReadRelationshipGraphTool,
     UpdateRelationshipGraphTool,
+    ReadChapterTextTool,
 )
 from src.core.models import GlobalState
 
@@ -49,6 +51,37 @@ def test_relationship_tools(state):
     read_tool = ReadRelationshipGraphTool(state=state)
     update_tool = UpdateRelationshipGraphTool(state=state)
 
-    update_tool._run(source="Alice", target="Bob", delta=10)
+    update_tool._run(
+        source="Alice", target="Bob", delta=10, chapter=1, dimension="trust"
+    )
     res = read_tool._run()
-    assert "'Alice': {'Bob': 10}" in res
+
+    # Expected output format:
+    # Alice -> Bob:
+    #   - trust: 10 [Ch1]
+
+    assert "Alice -> Bob:" in res
+    assert "trust: 10 [Ch1]" in res
+
+
+def test_chapter_text_tool(state, tmp_path):
+    # Mock data directory
+    data_dir = Path("data") / "chapters"
+    data_dir.mkdir(parents=True, exist_ok=True)
+
+    chapter_file = data_dir / "chapter_99.md"
+    chapter_file.write_text("This is the text of chapter 99.", encoding="utf-8")
+
+    try:
+        tool = ReadChapterTextTool(state=state)
+        res = tool._run(chapter_number=99)
+        assert "--- CHAPTER 99 TEXT ---" in res
+        assert "This is the text of chapter 99." in res
+
+        # Test missing chapter
+        res_missing = tool._run(chapter_number=100)
+        assert "Chapter 100 text not found" in res_missing
+    finally:
+        # Cleanup
+        if chapter_file.exists():
+            chapter_file.unlink()

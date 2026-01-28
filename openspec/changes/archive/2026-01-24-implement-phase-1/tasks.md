@@ -1,0 +1,21 @@
+# Tasks
+
+- [x] Phase 1.1: Infrastructure & Configuration <!-- id: 0 -->
+    - [x] Implement Jinja2 Prompt Engine (`src/core/prompts.py`)
+    - [x] Create `prompts/system/` and `prompts/tasks/`
+    - [x] Refactor `src/config.py` for Model Routing
+- [x] Phase 1.2: Advanced Data Modeling <!-- id: 1 -->
+    - [x] Create `src/core/models/world.py` (WorldBible)
+    - [x] Create `src/core/models/character.py` (Traits, Voice, HiddenAgenda)
+    - [x] Update `GlobalState` to include new models
+    - [x] Update `ChekhovRegister` for Entity Lifecycle
+- [x] Phase 1.3: Narrative Engine Refinement <!-- id: 2 -->
+    - [x] Migrate `src/agents/tasks/narrative_tasks.py` to Jinja2
+    - [x] Add Few-Shot examples to prompts
+    - [x] Add Negative Constraints to prompts
+- [x] Phase 1.4: The Editor Agent <!-- id: 3 -->
+    - [x] Implement `Editor` agent definition
+    - [x] Integrate Editor into `IterativeGenerationLoop` (Review/Retry logic)
+- [x] Phase 1.5: State Versioning <!-- id: 4 -->
+    - [x] Update `StateManager` to handle state history
+    - [x] Implement state rollback/query capability

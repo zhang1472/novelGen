@@ -1,0 +1,15 @@
+Write the full, descriptive prose for Chapter {{ chapter_number }} using this outline:
+{{ outline }}
+
+Adhere strictly to these constraints:
+{{ constraints }}
+
+Be verbose and evocative. Aim for at least 1,000 words. Focus on sensory details and internal character thoughts to add depth and length.
+
+{% if feedback %}
+# REVISION REQUIRED
+Your previous draft was rejected by the Editor with the following critique:
+{{ feedback }}
+
+Please rewrite the chapter addressing all the issues mentioned above. Strip away AI-isms, cliches, and melodrama.
+{% endif %}

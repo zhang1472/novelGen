@@ -26,12 +26,20 @@ class UpdateChekhovRegisterTool(StateTool):
         chapter: int = 1,
     ) -> str:
         if item_id:
-            self.state.chekhov_register.update_status(
-                UUID(item_id),
+            try:
+                uuid_obj = UUID(item_id)
+            except ValueError:
+                return f"Error: Invalid UUID format for item_id: {item_id}"
+
+            success = self.state.chekhov_register.update_status(
+                uuid_obj,
                 Status(status),
                 chapter_resolved=chapter if status == "RESOLVED" else None,
             )
-            return f"Updated item {item_id} to status {status}."
+            if success:
+                return f"Updated item {item_id} to status {status}."
+            else:
+                return f"Error: Item with ID {item_id} not found."
         else:
             item = ForeshadowingItem(
                 description=description,

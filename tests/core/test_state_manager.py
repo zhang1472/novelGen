@@ -23,16 +23,23 @@ def test_save_and_load_state(temp_storage):
     item = ForeshadowingItem(description="The hidden key", chapter_introduced=1)
     state.chekhov_register.add_item(item)
     state.time_ledger.advance_time(1)
-    state.relationship_graph.update_relationship("Alice", "Bob", 10)
+    state.relationship_graph.update_relationship(
+        "Alice", "Bob", chapter=1, dimension="romance", delta=10
+    )
 
-    manager.save_state(state, "test_state.json")
+    manager.save_state(state, filename="test_state.json")
 
     loaded_state = manager.load_state("test_state.json")
 
     assert len(loaded_state.chekhov_register.items) == 1
     assert loaded_state.chekhov_register.items[0].description == "The hidden key"
     assert loaded_state.time_ledger.story_time_days == 1
-    assert loaded_state.relationship_graph.get_relationship("Alice", "Bob") == 10
+    # Check relationship score
+    metric = loaded_state.relationship_graph.get_connection("Alice", "Bob").get_metric(
+        "romance"
+    )
+    assert metric.value == 10
+    assert metric.last_update == 1
 
 
 def test_load_nonexistent_returns_empty_state(temp_storage):
