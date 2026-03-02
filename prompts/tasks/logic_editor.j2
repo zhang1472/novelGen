@@ -14,14 +14,14 @@ DRAFT TEXT:
 Verify if the DRAFT TEXT adheres to the OUTLINE and CONSTRAINTS. Check for logical inconsistencies with the current narrative state.
 
 # OUTPUT FORMAT
-If the logic and continuity are solid, output: "APPROVE"
+Return ONLY a valid JSON object (no markdown, no prose outside JSON) with this schema:
+{
+  "status": "APPROVE or REJECT",
+  "feedback": "string",
+  "issues": ["string"],
+  "required_fixes": ["string"]
+}
 
-If there are issues, output:
-**VERDICT: REJECT**
-
-**ISSUES:**
-1. [Issue 1]
-2. [Issue 2]
-
-**REQUIRED FIXES:**
-[Bulleted list of instructions for the Writer to fix the logic/plot.]
+Rules:
+- If acceptable, set status to "APPROVE".
+- If not acceptable, set status to "REJECT" and provide issues + required_fixes.

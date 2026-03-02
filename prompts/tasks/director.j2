@@ -1,7 +1,26 @@
 Based on the Master Plot ({{ master_plot }}) and the following constraints:
 {{ constraints }}
 
-Create a detailed, scene-by-scene outline for Chapter {{ chapter_number }}. Ensure the narrative arc progresses and emotional beats are planned.
+Create a detailed, scene-by-scene outline for Chapter {{ chapter_number }}.
+Return ONLY a valid JSON object (no markdown, no prose outside JSON) matching this schema:
+{
+  "chapter_number": {{ chapter_number }},
+  "title": "string",
+  "summary": "string",
+  "goal": "string",
+  "conflict": "string",
+  "turning_point": "string",
+  "scenes": [
+    {
+      "scene_number": 1,
+      "purpose": "string",
+      "pov": "string",
+      "setting": "string",
+      "beats": ["string"],
+      "outcome": "string"
+    }
+  ]
+}
 
 {% if feedback %}
 # REVISION REQUIRED

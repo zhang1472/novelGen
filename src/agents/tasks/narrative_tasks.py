@@ -9,7 +9,10 @@ class NarrativeTasks:
 
         return Task(
             description=description,
-            expected_output="A comprehensive master plot outline covering all chapters.",
+            expected_output=(
+                "A valid JSON object for MasterPlot with fields: "
+                "vision, arc, theme, chapters[]."
+            ),
             agent=agent,
         )
 
@@ -20,7 +23,10 @@ class NarrativeTasks:
         )
         return Task(
             description=description,
-            expected_output="Either 'APPROVE' or 'REJECT' with feedback.",
+            expected_output=(
+                "A valid JSON object for review decision with status "
+                "('APPROVE' or 'REJECT'), feedback, issues, required_fixes."
+            ),
             agent=agent,
         )
 
@@ -31,7 +37,10 @@ class NarrativeTasks:
         )
         return Task(
             description=description,
-            expected_output="A list of narrative constraints and consistency requirements.",
+            expected_output=(
+                "A valid JSON object containing chapter constraints and required "
+                "foreshadowing/continuity checks."
+            ),
             agent=agent,
         )
 
@@ -54,7 +63,10 @@ class NarrativeTasks:
         )
         return Task(
             description=description,
-            expected_output="Either 'APPROVE' or 'REJECT' with feedback.",
+            expected_output=(
+                "A valid JSON object for review decision with status "
+                "('APPROVE' or 'REJECT'), feedback, issues, required_fixes."
+            ),
             agent=agent,
         )
 
@@ -77,7 +89,10 @@ class NarrativeTasks:
         )
         return Task(
             description=description,
-            expected_output="A detailed chapter outline.",
+            expected_output=(
+                "A valid JSON object for ChapterPlan with fields: chapter_number, "
+                "title, summary, goal, conflict, turning_point, scenes[]."
+            ),
             agent=agent,
         )
 
@@ -117,7 +132,10 @@ class NarrativeTasks:
         )
         return Task(
             description=description,
-            expected_output="Either 'APPROVE' or a detailed list of required changes.",
+            expected_output=(
+                "A valid JSON object for review decision with status "
+                "('APPROVE' or 'REJECT'), feedback, issues, required_fixes."
+            ),
             agent=agent,
         )
 

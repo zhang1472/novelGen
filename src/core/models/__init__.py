@@ -4,3 +4,8 @@ from src.core.models.chekhov import ChekhovRegister as ChekhovRegister
 from src.core.models.time import TimeLedger as TimeLedger
 from src.core.models.graph import RelationshipGraph as RelationshipGraph
 from src.core.models.global_state import GlobalState as GlobalState
+from src.core.models.planning import Scene as Scene
+from src.core.models.planning import ChapterPlan as ChapterPlan
+from src.core.models.planning import MasterPlot as MasterPlot
+from src.core.models.planning import ReviewDecision as ReviewDecision
+from src.core.models.planning import ReviewStatus as ReviewStatus

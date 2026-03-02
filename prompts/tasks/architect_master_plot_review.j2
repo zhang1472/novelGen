@@ -10,10 +10,14 @@ Is the resolution satisfying?
 Is it structurally sound for {{ total_chapters }} chapters?
 
 # OUTPUT FORMAT
-If the master plot is solid, output: "APPROVE"
+Return ONLY a valid JSON object (no markdown, no prose outside JSON) with this schema:
+{
+  "status": "APPROVE or REJECT",
+  "feedback": "string",
+  "issues": ["string"],
+  "required_fixes": ["string"]
+}
 
-If it needs changes, output:
-**VERDICT: REJECT**
-
-**FEEDBACK:**
-[Specific instructions on what the Director must fix in the master plot.]
+Rules:
+- If acceptable, set status to "APPROVE" and keep feedback concise.
+- If not acceptable, set status to "REJECT" and provide actionable required_fixes.

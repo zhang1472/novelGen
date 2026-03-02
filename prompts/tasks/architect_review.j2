@@ -14,10 +14,14 @@ DIRECTOR'S OUTLINE:
 Review the DIRECTOR'S OUTLINE. Does it follow your CONSTRAINTS and the MASTER PLOT? Is it dramatic and structurally sound?
 
 # OUTPUT FORMAT
-If the outline is good, output: "APPROVE"
+Return ONLY a valid JSON object (no markdown, no prose outside JSON) with this schema:
+{
+  "status": "APPROVE or REJECT",
+  "feedback": "string",
+  "issues": ["string"],
+  "required_fixes": ["string"]
+}
 
-If it needs changes, output:
-**VERDICT: REJECT**
-
-**FEEDBACK:**
-[Specific instructions on what the Director must fix in the outline.]
+Rules:
+- If acceptable, set status to "APPROVE" and keep feedback concise.
+- If not acceptable, set status to "REJECT" and provide actionable required_fixes.

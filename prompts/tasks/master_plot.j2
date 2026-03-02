@@ -1,4 +1,31 @@
-Create a comprehensive master plot for a {{ total_chapters }}-chapter novella. Define the major conflict, character arcs, and key milestones for each chapter. Ensure a satisfying resolution in the final chapter.
+Create a comprehensive master plot for a {{ total_chapters }}-chapter novella.
+Return ONLY a valid JSON object (no markdown, no prose outside JSON) matching this schema:
+{
+  "vision": "string",
+  "arc": "string",
+  "theme": "string",
+  "chapters": [
+    {
+      "chapter_number": 1,
+      "title": "string",
+      "summary": "string",
+      "goal": "string",
+      "conflict": "string",
+      "turning_point": "string",
+      "scenes": [
+        {
+          "scene_number": 1,
+          "purpose": "string",
+          "pov": "string",
+          "setting": "string",
+          "beats": ["string"],
+          "outcome": "string"
+        }
+      ]
+    }
+  ]
+}
+Ensure chapter_number ranges from 1..{{ total_chapters }} and includes all chapters.
 
 {% if feedback %}
 # REVISION REQUIRED

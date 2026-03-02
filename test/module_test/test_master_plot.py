@@ -5,6 +5,7 @@
 """
 
 import os
+import json
 import sys
 from pathlib import Path
 
@@ -67,7 +68,14 @@ def test_master_plot_generation():
 
         print(f"  审查结果: {review_result}")
 
-        if "APPROVE" in review_result:
+        approved = False
+        try:
+            parsed = json.loads(review_result)
+            approved = parsed.get("status") == "APPROVE"
+        except Exception:
+            approved = "APPROVE" in review_result
+
+        if approved:
             print("\n  Master Plot获得批准!")
             break
         else:

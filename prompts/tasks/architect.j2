@@ -3,4 +3,10 @@ Master Plot context:
 {{ master_plot }}
 
 Identify active Chekhov's guns, character relationship scores, and the current timeline.
-Output a list of logical constraints and required foreshadowing elements for this chapter.
+Return ONLY a valid JSON object (no markdown, no prose outside JSON) matching this schema:
+{
+  "chapter_number": {{ chapter_number }},
+  "constraints": ["string"],
+  "required_foreshadowing": ["string"],
+  "continuity_checks": ["string"]
+}
